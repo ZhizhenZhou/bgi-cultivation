@@ -1,0 +1,91 @@
+# bgi-cultivation
+
+- 下载最新安装包：[Releases](https://github.com/ZhizhenZhou/bgi-cultivation/releases/latest)
+
+[BetterGI](https://github.com/babalae/better-genshin-impact) JS 脚本「专属材料养成」：自动读取角色当前进度 → 计算专属材料缺口（含 3:1 合成抵扣）→ 自动刷秘境 / 首领 / 已订阅地图追踪路线。
+
+> 当前版本：**v1.0.0**（版本号已重置）。
+>
+> 详细使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
+
+## 仓库结构
+
+```text
+.
+├── src/                    # BetterGI 脚本源文件（部署到 User/JsScript/专属材料养成/）
+│   ├── manifest.json
+│   ├── main.js
+│   ├── settings.json
+│   ├── lib/
+│   ├── data/
+│   └── record/             # 额外映射模板（不含运行期 state/CD/日志）
+├── strategies/
+│   ├── default.json        # → User/AutoFight/全角色场景通用.json
+│   └── map-tracking.json   # → User/AutoFight/全角色场景通用-地图追踪.json
+├── scripts/
+│   ├── build_release.py    # 生成 dist/bgi-cultivation-v<version>.zip
+│   └── deploy.py           # 部署到 BetterGI/User
+├── tests/
+│   ├── core.test.mjs       # 纯逻辑离线单测
+│   └── sim-bgi.mjs         # 模拟 BGI 0.68 宿主的完整流程测试
+├── docs/
+│   └── USAGE.md
+├── CHANGELOG.md
+└── .gitignore
+```
+
+> `strategies/` 使用英文文件名；部署/打包时会映射为 BGI 要求的 `User/AutoFight/全角色场景通用.json` 与 `全角色场景通用-地图追踪.json`，脚本里的策略名无需改动。
+
+## 快速安装
+
+从 **[Releases](https://github.com/ZhizhenZhou/bgi-cultivation/releases/latest)** 下载最新 `bgi-cultivation-v<version>.zip`，解压到 `BetterGI\User\`：
+
+- `User\JsScript\专属材料养成\`：脚本本体
+- `User\AutoFight\全角色场景通用.json`：秘境/首领用 JSON 战斗策略
+- `User\AutoFight\全角色场景通用-地图追踪.json`：地图追踪路线战斗策略
+
+或克隆仓库后部署：
+
+```bash
+python3 scripts/deploy.py
+python3 scripts/deploy.py --deploy-dir "X:/BetterGI/User/JsScript"
+```
+
+## 使用要点
+
+1. BGI 调度器添加「专属材料养成」。
+2. 在脚本配置框 **养成目标 `planText`** 填写目标；框里是什么就执行什么，留空不会跑任何角色。默认示例展示多角色写法：
+
+```text
+# 示例：支持多角色，一行写一个；改成自己的角色/当前进度，不需要哪行就删掉
+安娜丝塔夏 70/70>90 1/1/1>9/9/9 银昼 20/20>90
+达妮卡 60/60>90 1/1/1>9/9/9
+凯亚 80 1/8/8
+```
+
+3. 配置组「地图追踪行走配置 → 战斗配置 → 选择战斗策略」选 **`全角色场景通用-地图追踪`**。
+4. 采集/打怪路线需先在 BGI 订阅地图追踪；脚本不联网下载路线。
+5. 运行模式默认「执行」；只想看计划/预检不刷取时选「开发/调试模式（演练）」。
+
+### 范围
+
+- **管**：天赋书/武器突破秘境材料、首领突破素材、区域特产、怪物掉落（秘境/首领/已订阅路线）
+- **只算缺口/报告**：元素晶石、周本材料
+- **不管**：摩拉、经验书、智识之冕、圣遗物、自动点击升级/突破/天赋（BGI 当前只读）
+- 默认只用原粹/浓缩树脂；脆弱/须臾需在设置里显式开启
+
+## 开发与测试
+
+要求：Node.js 18+、Python 3.8+（仅脚本打包/部署/测试用，运行 BGI 脚本不需要 Python/Node）。
+
+```bash
+node tests/core.test.mjs
+node tests/sim-bgi.mjs
+python3 scripts/build_release.py
+```
+
+## 来源与署名
+
+- 骨架参考 [BetterGI 脚本仓库 PR #3825「角色自动养成」](https://github.com/babalae/bettergi-scripts-list/pull/3825)（[aipaixiatian](https://github.com/aipaixiatian/Automatic-Character-Growth)）
+- 自动读进度参考 [PR #3496「角色一键养成」](https://github.com/babalae/bettergi-scripts-list/pull/3496)（[yunxi](https://github.com/yunxi001/GenshinCultivationPlanner)）
+- BetterGI 本体：[babalae/better-genshin-impact](https://github.com/babalae/better-genshin-impact)；脚本仓库：[babalae/bettergi-scripts-list](https://github.com/babalae/bettergi-scripts-list)

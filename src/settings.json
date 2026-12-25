@@ -1,0 +1,191 @@
+[
+  {
+    "name": "runMode",
+    "type": "select",
+    "label": "运行模式（默认「执行」；「开发/调试模式」= 只读演练，只输出计划/预检，不刷取）",
+    "options": [
+      "执行",
+      "开发/调试模式（演练）"
+    ],
+    "default": "执行"
+  },
+  {
+    "name": "sep1",
+    "type": "separator",
+    "label": "① 养成目标（当前进度自动读，这里只写目标）"
+  },
+  {
+    "name": "planText",
+    "type": "input-text",
+    "label": "养成目标（框里是什么就按什么执行；留空不会跑，也不读 record/plan.txt）\n格式：角色名 目标等级 [天赋a/b/c] [武器名 目标等级]\n当前等级/天赋/武器默认自动读；BGI 未收录的新角色用回退：角色名 当前等级/当前上限>目标 当前天赋>目标天赋 [武器 目标]\n多角色用 | 或换行",
+    "default": "# 示例：支持多角色，一行写一个；改成自己的角色/当前进度，不需要哪行就删掉\n# 当前等级/上限 天赋 可直接自动读；读不到的新角色用回退：当前/上限>目标 当前天赋>目标天赋 [武器 当前/上限>目标]\n安娜丝塔夏 70/70>90 1/1/1>9/9/9 银昼 20/20>90\n达妮卡 60/60>90 1/1/1>9/9/9\n凯亚 80 1/8/8"
+  },
+  {
+    "name": "sep2",
+    "type": "separator",
+    "label": "② 体力与刷取范围"
+  },
+  {
+    "name": "resinBudget",
+    "type": "input-text",
+    "label": "本轮体力预算上限（默认 200；只用于截断计划，不会超过）"
+  },
+  {
+    "name": "allowFragileResin",
+    "type": "select",
+    "label": "是否允许使用脆弱树脂\n否（推荐）= 只用浓缩/原粹，见底即停\n是 = 按 浓缩→原粹→脆弱 领取，每种上限=本次轮数",
+    "options": [
+      "否",
+      "是"
+    ]
+  },
+  {
+    "name": "useTransientResin",
+    "type": "select",
+    "label": "是否允许使用须臾树脂",
+    "options": [
+      "否",
+      "是"
+    ]
+  },
+  {
+    "name": "gatherEnabled",
+    "type": "select",
+    "label": "是否自动采集区域特产（只跑你已订阅的地图追踪路线）",
+    "options": [
+      "是",
+      "否"
+    ]
+  },
+  {
+    "name": "fightEnabled",
+    "type": "select",
+    "label": "是否自动打怪刷怪物掉落（只跑你已订阅的地图追踪路线）",
+    "options": [
+      "是",
+      "否"
+    ]
+  },
+  {
+    "name": "sep3",
+    "type": "separator",
+    "label": "③ 队伍（留空 = 沿用 BGI 本体配置）"
+  },
+  {
+    "name": "partyName",
+    "type": "input-text",
+    "label": "秘境队伍名（留空跟随 BGI 自动秘境）"
+  },
+  {
+    "name": "bossPartyName",
+    "type": "input-text",
+    "label": "首领队伍名（留空跟随 BGI 自动首领）"
+  },
+  {
+    "name": "gatherTeam",
+    "type": "input-text",
+    "label": "采集队伍名（留空不切队）"
+  },
+  {
+    "name": "fightTeam",
+    "type": "input-text",
+    "label": "打怪队伍名（留空不切队）"
+  },
+  {
+    "name": "forceSwitchTeam",
+    "type": "select",
+    "label": "每次都强制切队伍？\n否 = 记录上次切过的队伍，相同就跳过",
+    "options": [
+      "否",
+      "是"
+    ]
+  },
+  {
+    "name": "sep4",
+    "type": "separator",
+    "label": "④ 补映射（一般不用改）"
+  },
+  {
+    "name": "bossMapExtraText",
+    "type": "input-text",
+    "label": "首领素材补映射（格式 素材=首领，多个用 ; 分隔）\n例：破损的燧石=嵌合海盘兽"
+  },
+  {
+    "name": "monsterMapExtraText",
+    "type": "input-text",
+    "label": "怪物掉落补映射（格式 材料=敌人，多个用 ; 分隔）\n例：雪结片心=无智的凝冰体"
+  },
+  {
+    "name": "calibrateDirs",
+    "type": "input-text",
+    "label": "打怪映射自学习：每轮额外校准几个敌人目录（0=关闭，建议 0）"
+  },
+  {
+    "name": "sep5",
+    "type": "separator",
+    "label": "⑤ 高级（一般不用改）"
+  },
+  {
+    "name": "combatStrategyName",
+    "type": "input-text",
+    "label": "战斗策略名（默认 全角色场景通用；脚本自动补 User\\AutoFight 绝对路径，不要手填绝对路径）\n留空 = 默认全角色场景通用；填「沿用BGI」才完全跟随 BGI 自己的策略配置\n★ 仅作用于脚本调用的秘境/首领；采集/打怪路线由 BGI 地图追踪执行，策略在配置组「地图追踪行走配置 → 战斗配置 → 选择战斗策略」设置"
+  },
+  {
+    "name": "autoSkipPopup",
+    "type": "select",
+    "label": "运行时自动跳过弹窗/对话（防卡住，用 BGI 内置 AutoSkip）",
+    "options": [
+      "否",
+      "是"
+    ]
+  },
+  {
+    "name": "routeStuckTimeoutMin",
+    "type": "input-text",
+    "label": "单条路线超过多少分钟只告警「耗时较长」（默认 20；已正常跑完的路线不拉黑）"
+  },
+  {
+    "name": "skipStuckDays",
+    "type": "input-text",
+    "label": "连续 2 次失败/异常后，路线拉黑几天（默认 1，0=不拉黑；首次失败只告警）"
+  },
+  {
+    "name": "bossTimeoutSec",
+    "type": "input-text",
+    "label": "首领战超时秒数（默认 240）"
+  },
+  {
+    "name": "maxConsecutiveFailures",
+    "type": "input-text",
+    "label": "连续几个任务失败后熔断退出（默认 3）"
+  },
+  {
+    "name": "routeLimit",
+    "type": "input-text",
+    "label": "每种材料每轮最多跑几条采集/打怪路线（默认 8）"
+  },
+  {
+    "name": "maxRounds",
+    "type": "input-text",
+    "label": "最多刷几轮（默认 3，防死循环）"
+  },
+  {
+    "name": "returnToStatueOnFinish",
+    "type": "select",
+    "label": "正常执行模式下非手动停止结束时，自动返回七天神像\n是 = 任意非手动停止结束（已满足/无任务/完成/轮数上限/熔断/异常）调用 BGI 的 tpToStatueOfTheSeven\n否 = 留在原地；手动停止/开发调试模式始终不传送",
+    "options": [
+      "是",
+      "否"
+    ]
+  },
+  {
+    "name": "cdSpecialtyHours",
+    "type": "input-text",
+    "label": "特产路线冷却小时数（默认 48）"
+  },
+  {
+    "name": "cdMonsterHours",
+    "type": "input-text",
+    "label": "打怪路线冷却小时数（默认 12）"
+  }
+]

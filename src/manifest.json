@@ -1,0 +1,37 @@
+{
+  "manifest_version": 1,
+  "name": "专属材料养成",
+  "version": "1.0.0",
+  "bgi_version": "0.66.0",
+  "tags": [
+    "养成",
+    "材料"
+  ],
+  "description": "专属材料养成：自动读角色当前进度，算专属材料缺口，开发调试/自动刷取\n· 只管专属材料：天赋书/武器突破/首领素材/区域特产/怪物掉落（元素晶石与周本只报告；摩拉/经验书/皇冠不管）\n· 自动读进度：characterDevelopmentTask.GetCharacter（需 BGI ≥0.66）\n· 背包库存 + 同系列 3:1 合成抵扣；识别失败绝不当 0\n· 秘境（含开放日/周日系列）→ 首领 → 已订阅地图追踪（特产/怪物）\n· 默认执行；可按需切换开发/调试模式只读预演；宽松路线黑名单/熔断/CD 持久化\n前置：BetterGI ≥0.66；采集/打怪需先在 BGI 订阅地图追踪；详见 README.md",
+  "authors": [
+    {
+      "name": "aipaixiatian（PR #3825 骨架）",
+      "links": "https://github.com/aipaixiatian/Automatic-Character-Growth"
+    },
+    {
+      "name": "yunxi（PR #3496 自动读进度参考）",
+      "links": "https://github.com/yunxi001/GenshinCultivationPlanner"
+    },
+    {
+      "name": "bgi-cultivation 项目主页",
+      "links": "https://github.com/ZhizhenZhou/bgi-cultivation"
+    }
+  ],
+  "library": [
+    "."
+  ],
+  "settings_ui": "settings.json",
+  "main": "main.js",
+  "saved_files": [
+    "record/*.json",
+    "record/*.txt",
+    "record/*.log",
+    "record/cd/*.json"
+  ],
+  "allow_js_notification": true
+}

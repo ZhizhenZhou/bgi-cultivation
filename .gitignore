@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+dist/
+*.log
+src/record/state.json
+src/record/cd/
+src/record/运行日志*
+
+# local-only archive / private working files (not published)
+/local/
