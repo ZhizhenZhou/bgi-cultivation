@@ -599,6 +599,60 @@ export function parsePlanText(text) {
 }
 
 /**
+ * 由静态表单「快速配装」字段生成计划行。
+ * quick: { characters: string[], level, talents:[n,s,b], weaponMode, weaponName, weaponLevel }
+ * 返回 { text, warnings }；角色名不存在/等级非法等会跳过并给 warning。
+ */
+export function buildQuickPlanLines(quick, data) {
+  const warnings = [];
+  const names = [];
+  for (const raw of quick?.characters || []) {
+    const name = String(raw || '').trim();
+    if (!name || names.includes(name)) continue;
+    if (!data?.characters?.[name]) { warnings.push(`快速配装：角色「${name}」不存在，已忽略`); continue; }
+    names.push(name);
+  }
+  if (!names.length) return { text: '', warnings };
+  const levelRaw = Number(quick?.level ?? 90);
+  const level = Number.isFinite(levelRaw) ? Math.max(1, Math.min(90, Math.round(levelRaw))) : 90;
+  if (levelRaw !== level) warnings.push(`快速配装：目标等级 ${quick?.level} 超出 1-90，已按 ${level} 处理`);
+  const tals = Array.isArray(quick?.talents) ? quick.talents : [9, 9, 9];
+  const talents = [0, 1, 2].map((i) => {
+    const n = Number(tals[i] ?? 9);
+    if (!Number.isFinite(n)) return 9;
+    return Math.max(1, Math.min(10, Math.round(n)));
+  });
+  const wModeRaw = String(quick?.weaponMode || '当前佩戴武器');
+  const wMode = /不计算/.test(wModeRaw) ? 'none' : (/指定/.test(wModeRaw) ? 'specific' : 'current');
+  const wLevelRaw = Number(quick?.weaponLevel ?? 90);
+  const wLevel = Number.isFinite(wLevelRaw) ? Math.max(1, Math.min(90, Math.round(wLevelRaw))) : 90;
+  if (wLevelRaw !== wLevel) warnings.push(`快速配装：武器目标等级 ${quick?.weaponLevel} 超出 1-90，已按 ${wLevel} 处理`);
+  const wName = String(quick?.weaponName || '').trim();
+  if (wMode === 'specific' && !wName) warnings.push('快速配装：选择了「指定武器」但未选武器，已跳过武器');
+  const lines = [];
+  for (const name of names) {
+    const c = data.characters[name];
+    const parts = [name, String(level), talents.join('/')];
+    if (wMode === 'none') {
+      parts.push('武器=不计算');
+    } else if (wMode === 'specific') {
+      const w = wName ? data.weapons?.[wName] : null;
+      if (!w) {
+        // 未选武器已告警；逐角色不重复刷屏
+      } else if (w.type && c.weaponType && w.type !== c.weaponType) {
+        warnings.push(`快速配装：指定武器「${wName}」不适用于「${name}」（${c.weaponType}），已跳过该角色武器`);
+      } else {
+        parts.push(wName, String(wLevel));
+      }
+    } else {
+      parts.push('武器=当前', String(wLevel));
+    }
+    lines.push(parts.join(' '));
+  }
+  return { text: lines.join('\n'), warnings };
+}
+
+/**
  * 自动读进度失败时的显式回退：仅当计划里写了 当前等级/当前上限>目标 与 当前天赋>目标天赋。
  * 不够信息就返回 null（不猜）。
  */

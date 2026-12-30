@@ -510,6 +510,47 @@ t('buildTargets 武器=当前 按运行时佩戴武器计算', () => {
   assert.deepEqual(r2.targets, withoutWeapon.targets);
 });
 
+t('快速配装字段生成计划并支持手写覆盖/指定武器', () => {
+  const r = P.buildQuickPlanLines({ characters: ['胡桃', '甘雨'], level: 80, talents: [9, 9, 9], weaponMode: '当前佩戴武器', weaponLevel: 90 }, data);
+  assert.deepEqual(r.warnings, []);
+  assert.match(r.text, /胡桃 80 9\/9\/9 武器=当前 90/);
+  assert.match(r.text, /甘雨 80 9\/9\/9 武器=当前 90/);
+  const parsed = P.parsePlanText(r.text);
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parsed.plan.length, 2);
+  const r2 = P.buildQuickPlanLines({ characters: ['胡桃', '甘雨'], level: 90, talents: [1, 9, 9], weaponMode: '指定武器', weaponName: '护摩之杖', weaponLevel: 90 }, data);
+  assert.match(r2.text, /胡桃 90 1\/9\/9 护摩之杖 90/);
+  assert.doesNotMatch(r2.text, /甘雨.*护摩之杖/);
+  assert.ok(r2.warnings.some((w) => /不适用于「甘雨」/.test(w)));
+  const r3 = P.buildQuickPlanLines({ characters: ['胡桃'], level: 90, talents: [9, 9, 9], weaponMode: '不计算武器' }, data);
+  assert.match(r3.text, /胡桃 90 9\/9\/9 武器=不计算/);
+});
+
+t('settings.json 快速配装字段选项都在数据表中', () => {
+  const settingsPath = fileURLToPath(new URL('../src/settings.json', import.meta.url));
+  const items = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+  const byName = Object.fromEntries(items.map((x) => [x.name, x]));
+  const charFields = ['quickCharPyro', 'quickCharHydro', 'quickCharAnemo', 'quickCharElectro', 'quickCharDendro', 'quickCharCryo', 'quickCharGeo', 'quickCharOther'];
+  const quickChars = [];
+  for (const f of charFields) {
+    const item = byName[f];
+    assert.ok(item && item.type === 'multi-checkbox', '缺少 ' + f);
+    for (const n of item.options) {
+      assert.ok(characters[n], `${f}: 角色 ${n} 不存在`);
+      quickChars.push(n);
+    }
+  }
+  assert.ok(quickChars.length >= 120);
+  assert.equal(byName.planText.default, '');
+  const cascade = byName.quickWeaponName.cascadeOptions;
+  assert.ok(cascade && Object.keys(cascade).length === 5);
+  const wNames = Object.values(cascade).flat();
+  assert.ok(wNames.length >= 250);
+  for (const n of wNames) assert.ok(weapons[n], '未收录武器 ' + n);
+  assert.ok(byName.quickTalentNormal.options.length === 10);
+  assert.ok(!quickChars.includes('奇偶·男性') && !quickChars.includes('奇偶·女性'));
+});
+
 t('manifest 声明 settings_html 并保留旧版 settings_ui 回退', () => {
   const manifestPath = fileURLToPath(new URL('../src/manifest.json', import.meta.url));
   const pagePath = fileURLToPath(new URL('../src/settings/index.html', import.meta.url));

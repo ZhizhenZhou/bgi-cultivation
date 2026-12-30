@@ -5,7 +5,7 @@
 // 骨架来源：BetterGI 脚本仓库未合并 PR #3825「角色自动养成」(aipaixiatian, v1.0.5)
 // 自动读进度参考：#3496「角色一键养成」(yunxi) core/character-profile.js
 import {
-  parsePlanText, expandCraftingNames, buildTargets, computeShortfall, buildTasks,
+  parsePlanText, buildQuickPlanLines, expandCraftingNames, buildTargets, computeShortfall, buildTasks,
   summarize, parseMappingText, suggestName, manualProgressFromPlan, formatBuildLines,
 } from './lib/planner.js';
 import { readCharacterProfile, readProgressMap } from './lib/progress.js';
@@ -35,6 +35,35 @@ function intSetting(name, def) {
 function yesSetting(name, def = true) {
   const v = setting(name, def ? '是' : '否');
   return v === '是' || v === 'true' || v === true || v === '1';
+}
+function listSetting(name) {
+  try {
+    const v = settings[name];
+    if (v === undefined || v === null) return [];
+    if (Array.isArray(v)) return v.map((x) => String(x));
+    return Array.from(v).map((x) => String(x));
+  } catch { return []; }
+}
+function quickPlanConfig() {
+  const fields = ['quickCharPyro', 'quickCharHydro', 'quickCharAnemo', 'quickCharElectro', 'quickCharDendro', 'quickCharCryo', 'quickCharGeo', 'quickCharOther'];
+  const characters = [];
+  for (const f of fields) {
+    for (const name of listSetting(f)) {
+      if (name && !characters.includes(name)) characters.push(name);
+    }
+  }
+  return {
+    characters,
+    level: intSetting('quickLevel', 90),
+    talents: [
+      intSetting('quickTalentNormal', 9),
+      intSetting('quickTalentSkill', 9),
+      intSetting('quickTalentBurst', 9),
+    ],
+    weaponMode: String(setting('quickWeaponMode', '当前佩戴武器') || '当前佩戴武器'),
+    weaponName: String(setting('quickWeaponName', '') || ''),
+    weaponLevel: intSetting('quickWeaponLevel', 90),
+  };
 }
 
 function manuallyStopped(flag) {
@@ -288,15 +317,29 @@ function formatPlanLine(p, prof) {
       + `打怪/采集路线战斗由 BGI 地图追踪执行，策略看 BGI 配置组「地图追踪行走配置 → 战斗配置 → 选择战斗策略」`
       + (cfg.strategyMissing ? '（设置里的策略文件缺失，已退回沿用 BGI）' : ''));
 
-    // 解析目标计划
-    const parsed = parsePlanText(cfg.planText);
+    // 解析目标计划：快速勾选角色自动生成 + 手写 planText（同名角色手写优先）
+    const quickBuilt = buildQuickPlanLines(quickPlanConfig(), data);
+    for (const w of quickBuilt.warnings) warn(`${TAG} ${w}`);
+    const quickParsed = parsePlanText(quickBuilt.text);
+    const manualParsed = parsePlanText(cfg.planText);
+    const parsed = {
+      plan: [],
+      errors: [
+        ...quickParsed.errors.map((e) => `快速配装：${e}`),
+        ...manualParsed.errors,
+      ],
+    };
     for (const e of parsed.errors) err(`${TAG} 计划格式错误：${e}`);
     if (parsed.errors.length) {
       notify(`❌ 养成计划有格式错误：\n${parsed.errors.slice(0, 3).join('\n')}`, { immediate: true });
       return;
     }
+    const mergedPlan = new Map();
+    for (const p of quickParsed.plan) mergedPlan.set(p.character, p);
+    for (const p of manualParsed.plan) mergedPlan.set(p.character, p);
+    parsed.plan = Array.from(mergedPlan.values());
     if (!parsed.plan.length) {
-      notify(`❌ 没有养成计划：请在脚本配置「养成目标」框里填写「角色 目标等级 天赋a/b/c [武器名 目标等级]」（框里是什么就执行什么；留空不会跑任何默认角色）`, { immediate: true });
+      notify(`❌ 没有养成计划：在上方「快速配装」勾选角色，或在「养成目标 planText」框里填写「角色 目标等级 天赋a/b/c [武器名 目标等级]」（留空不会跑任何默认角色）`, { immediate: true });
       return;
     }
     const unknownChars = parsed.plan.filter((p) => !data.characters[p.character]);
