@@ -156,11 +156,17 @@ async function runScenario(label, strategyFileKind) {
     constructor() { this.combatStrategyPath = AUTO_FIGHT_ROOT + '全角色场景通用.txt'; }
   };
 
+  const materialKinds = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'data/materials.json'), 'utf8')).materials;
   globalThis.dispatcher = {
     async runTask(task) {
       const cfg = task?.config || {};
       const out = {};
       for (const n of cfg.itemNames || []) {
+        // 模拟真实 BGI 的分页：怪物掉落/区域特产在「养成道具」页；
+        // 若像旧版那样强行指定 Materials 页，这些材料会整组扫不到（不进返回字典）。
+        const kind = materialKinds[n]?.kind;
+        const needsDevPage = kind === 'monster' || kind === 'specialty';
+        if (needsDevPage && cfg.gridScreenName && cfg.gridScreenName !== 'CharacterDevelopmentItems') continue;
         out[n] = n === '破碎的稳定锚' ? inventory['破碎的稳定锚'] : 99999;
       }
       return out;

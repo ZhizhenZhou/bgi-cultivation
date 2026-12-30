@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "专属材料养成",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "bgi_version": "0.66.0",
   "tags": [
     "养成",

@@ -4,7 +4,7 @@
 
 [BetterGI](https://github.com/babalae/better-genshin-impact) JS 脚本「专属材料养成」：自动读取角色当前进度 → 计算专属材料缺口（含 3:1 合成抵扣）→ 自动刷秘境 / 首领 / 已订阅地图追踪路线。
 
-> 当前版本：**v1.0.0**（版本号已重置）。
+> 当前版本：**v1.0.1**。
 >
 > 详细使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
 

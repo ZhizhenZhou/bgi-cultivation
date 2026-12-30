@@ -192,23 +192,18 @@ function readConfig() {
   };
 }
 
-/** 按背包页签分组读数量；未知（-2）返回 null，不当作 0 */
-async function snapshot(names, materials) {
-  const PAGE_A = new Set(['talentbook', 'weaponmat', 'boss', 'weekly', 'crown', 'gem', 'other']);
-  const PAGE_B = new Set(['specialty', 'monster']);
-  const groupA = names.filter((n) => PAGE_A.has(materials[n]?.kind));
-  const groupB = names.filter((n) => PAGE_B.has(materials[n]?.kind));
+/** 读背包数量（含合成链）；未知（-2）返回 null，不当作 0。
+ * 不手动指定页签：交给 BGI 按物品元数据自动分页，避免把怪物掉落/区域特产
+ * 误送到 Materials 页导致整组读不到（BGI 自动页签与 executor 的单材料计数一致）。 */
+async function snapshot(names) {
   const merged = {};
   const unknown = [];
-  const run = async (page, list) => {
-    if (!list.length) return;
-    const r = await countItems(list, { gridScreenName: page });
+  if (names.length) {
+    const r = await countItems(names);
     Object.assign(merged, r.counts);
     unknown.push(...r.unknown);
-    info(`${TAG} 背包统计（${page}）：${list.length - r.unknown.length}/${list.length} 项`);
-  };
-  await run('CharacterDevelopmentItems', groupA);
-  await run('Materials', groupB);
+    info(`${TAG} 背包统计（自动页签）：${names.length - r.unknown.length}/${names.length} 项`);
+  }
   info(`${TAG} 背包统计完成：有效 ${names.length - unknown.length}/${names.length}`
     + (unknown.length ? `，未识别 ${unknown.length} 项（本轮视为「未知」，不参与刷取）` : ''));
   if (unknown.length) warn(`${TAG} 未识别（不参与刷取、不重试）：${unknown.join('、')}`);
@@ -371,7 +366,7 @@ function formatPlanLine(p, prof) {
 
     // 背包统计（目标 + 合成链上的低/高阶，供 3:1 折算用）
     const scanNames = expandCraftingNames(targetNames, data);
-    const startSnap = await snapshot(scanNames, data.materials);
+    const startSnap = await snapshot(scanNames);
     if (scanNames.length && Object.keys(startSnap.counts).length && startSnap.unknown.length === scanNames.length) {
       err(`${TAG} 背包统计全部失败（截图器/识别异常），直接停止`);
       notify('❌ 背包统计全部失败，已停止（检查 BGI 是否被取消/游戏窗口是否丢失）', { immediate: true });
@@ -476,7 +471,7 @@ function formatPlanLine(p, prof) {
       info(`\n${TAG} ===== 第 ${round} 轮 =====`);
       if (round > 1) {
         try { await sleep(3000); } catch {}
-        currentSnap = await snapshot(scanNames, data.materials);
+        currentSnap = await snapshot(scanNames);
       }
       if (isCancelled()) { warn(`${TAG} 检测到 BGI 已停止，结束本轮`); stoppedByCancel = true; break; }
       if (scanNames.length && Object.keys(currentSnap.counts).length === scanNames.length && currentSnap.unknown.length === scanNames.length) {
@@ -575,7 +570,7 @@ function formatPlanLine(p, prof) {
     // 跑前/跑后库存对比（一个任务都没成功执行就不浪费一轮 50 秒的背包扫描）
     if (anyExecuted) {
       try {
-        const endSnap = await snapshot(scanNames, data.materials);
+        const endSnap = await snapshot(scanNames);
         const gained = [];
         for (const n of targetNames) {
           const before = startSnap.counts[n];
