@@ -1,8 +1,14 @@
 # Changelog
 
+## 1.3.1（2026-12-30）
+
+- 更正文档中的 BGI 版本条件：HTML 设置页（`settings_html`）在 BetterGI 仓库源码 0.69.0 中存在，但官方 0.69.0 正式版可执行文件并未编入该功能；当前右键「修改JS脚本自定义配置」仍会回退到静态 `settings.json` 表单
+- 保留 `settings_html` 与静态 `settings_ui` 双入口：等后续包含 HTML 设置页功能的 BGI 正式构建发布后会自动打开配装选择器网页
+- 文档补充当前过渡用法：用本地 `prototype/selector-prototype.html`（或 `scripts/serve_selector.py`）配置并复制生成的 `planText`，粘贴到静态表单；v1.3.x 脚本已支持 `武器=当前 90` / `武器=不计算`
+
 ## 1.3.0（2026-12-30）
 
-- 接入 BetterGI HTML 设置页（`settings_html: settings/index.html`，需 BGI ≥0.69；旧版保留 `settings_ui` 静态表单回退）：右键「修改JS脚本自定义配置」直接打开配装选择器网页
+- 接入 BetterGI HTML 设置页（`settings_html: settings/index.html`，需包含 HTML 设置页功能的 BGI 构建；保留 `settings_ui` 静态表单回退）：支持时右键「修改JS脚本自定义配置」直接打开配装选择器网页
 - 配置页通过 `/__bgi/settings` 读取/自动保存、`/__bgi/close` 关闭；保存结构化 `plannerState` 与 BGI 可执行 `planText`，保留原有运行配置
 - 新增「运行选项」弹窗：运行模式、体力预算、脆弱/须臾树脂、采集/打怪开关、队伍、补映射等常用设置可在网页内修改
 - `planText` 解析支持选择器语法 `武器=当前 90`（运行时按当前佩戴武器计算）与 `武器=不计算`；`buildTargets`/演练计划显示同步支持
