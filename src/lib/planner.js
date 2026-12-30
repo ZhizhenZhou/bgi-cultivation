@@ -109,29 +109,36 @@ export function buildTargets(data, plan, progressByName = {}) {
       warnings.push(`${item.character} 缺少天赋数据，已忽略天赋需求`);
     }
 
-    // 3) 武器突破（仅在计划里指定了武器时计算）
-    if (item.weapon && item.weapon.name) {
-      const wp = data.weapons?.[item.weapon.name];
-      if (!wp) { warnings.push(`未知武器：${item.weapon.name}`); continue; }
-      let curW = 1;
-      let limW = 20;
-      if (prof.weapon && prof.weapon.name === item.weapon.name) {
-        curW = prof.weapon.level ?? 1;
-        limW = prof.weapon.levelLimit ?? curW;
-      } else if (prof.weapon && prof.weapon.name) {
-        warnings.push(`指定武器「${item.weapon.name}」与当前佩戴「${prof.weapon.name}」不同，武器进度按 1 级计算`);
+    // 3) 武器突破（仅在计划里指定了武器或 武器=当前 时计算）
+    if (item.weapon && (item.weapon.current || item.weapon.name)) {
+      const wname = item.weapon.current ? (prof.weapon && prof.weapon.name) : item.weapon.name;
+      if (!wname) {
+        warnings.push(`${item.character} 未读取到当前佩戴武器，已忽略武器升级`);
+      } else {
+        const wp = data.weapons?.[wname];
+        if (!wp) { warnings.push(`未知武器：${wname}`); }
+        else {
+          let curW = 1;
+          let limW = 20;
+          if (prof.weapon && prof.weapon.name === wname) {
+            curW = prof.weapon.level ?? 1;
+            limW = prof.weapon.levelLimit ?? curW;
+          } else if (prof.weapon && prof.weapon.name) {
+            warnings.push(`指定武器「${wname}」与当前佩戴「${prof.weapon.name}」不同，武器进度按 1 级计算`);
+          }
+          const wTargetLevel = clampLevel(item.weapon.level, 90);
+          if (wTargetLevel < curW) {
+            warnings.push(`武器「${wname}」目标等级 ${wTargetLevel} 低于当前 ${curW}，已忽略武器升级`);
+          }
+          const wRange = ascensionStagesBetween(limW ?? curW, wTargetLevel);
+          const wo = {};
+          for (let i = wRange.from; i < wRange.to; i++) {
+            for (const it of wp.ascensionStages?.[i] || []) add(wo, it.name, it.count);
+          }
+          for (const [n, v] of Object.entries(wo)) add(targets, n, v);
+          detail.push({ source: `武器:${wname}@${curW}/${limW}→${clampLevel(item.weapon.level, 90)}`, materials: { ...wo } });
+        }
       }
-      const wTargetLevel = clampLevel(item.weapon.level, 90);
-      if (wTargetLevel < curW) {
-        warnings.push(`武器「${item.weapon.name}」目标等级 ${wTargetLevel} 低于当前 ${curW}，已忽略武器升级`);
-      }
-      const wRange = ascensionStagesBetween(limW ?? curW, wTargetLevel);
-      const wo = {};
-      for (let i = wRange.from; i < wRange.to; i++) {
-        for (const it of wp.ascensionStages?.[i] || []) add(wo, it.name, it.count);
-      }
-      for (const [n, v] of Object.entries(wo)) add(targets, n, v);
-      detail.push({ source: `武器:${item.weapon.name}@${curW}/${limW}→${clampLevel(item.weapon.level, 90)}`, materials: { ...wo } });
     }
   }
   return { targets, detail, warnings };
@@ -480,8 +487,10 @@ export function buildTasks(data, shortfall, opts = {}) {
  * 解析目标文本（当前进度自动读，计划里只写目标）：
  *   安娜丝塔夏 90 9/9/9 银昼 90
  *   达妮卡 90 9/9/9
- *   胡桃 90
+ *   胡桃 90 9/9/9 武器=当前 90
+ *   凯亚 90 9/9/9 武器=不计算
  * 兼容旧写法 `60>90`、`6/6/6>9/9/9`（左侧当前值会被忽略，以自动读为准）。
+ * 选择器扩展：`武器=当前`（按运行时读取到的当前佩戴武器计算）、`武器=不计算`。
  */
 export function parsePlanText(text) {
   const plan = [];
@@ -538,6 +547,13 @@ export function parsePlanText(text) {
           talents = right; continue;
         }
         if (/[\/]/.test(tk)) { errors.push(`第 ${idx + 1} 条：天赋格式应为 9/9/9（实际「${tk}」）`); return; }
+        if (tk.startsWith('武器=')) {
+          const wv = tk.slice(3).trim();
+          if (!wv || wv === '不计算' || wv === '无') { weapon = null; state = 4; continue; }
+          if (wv === '当前') { weapon = { name: null, current: true, level: null }; state = 3; continue; }
+          weapon = { name: wv, level: null };
+          state = 3; continue;
+        }
         // 否则是武器名
         weapon = { name: tk, level: null };
         state = 3; continue;
@@ -563,12 +579,12 @@ export function parsePlanText(text) {
     }
     if (!character) { errors.push(`第 ${idx + 1} 条：缺少角色名`); return; }
     if (level === null) { errors.push(`第 ${idx + 1} 条：角色「${character}」缺少目标等级`); return; }
-    if (weapon && weapon.level === null) { errors.push(`第 ${idx + 1} 条：武器「${weapon.name}」缺少目标等级`); return; }
+    if (weapon && weapon.level === null) { errors.push(`第 ${idx + 1} 条：武器「${weapon.name || '当前'}」缺少目标等级`); return; }
     const item = {
       character,
       level,
       talents: talents || [1, 1, 1],
-      weapon: weapon ? { name: weapon.name, level: weapon.level } : null,
+      weapon: weapon ? (weapon.current ? { current: true, level: weapon.level } : { name: weapon.name, level: weapon.level }) : null,
     };
     if (levelFrom !== null) item.levelFrom = levelFrom;
     if (levelLimitFrom !== null) item.levelLimitFrom = levelLimitFrom;

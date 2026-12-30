@@ -236,9 +236,11 @@ function formatPlanLine(p, prof) {
   const tal = `${cur}→${p.talents.join('/')}`;
   let wp = '';
   if (p.weapon) {
-    const known = prof.weapon && prof.weapon.name === p.weapon.name;
+    const wname = p.weapon.current ? (prof.weapon && prof.weapon.name) : p.weapon.name;
+    const label = wname || '当前武器';
+    const known = prof.weapon && prof.weapon.name === wname;
     const curW = known ? `${prof.weapon.level}/${prof.weapon.levelLimit}` : '1/20(非佩戴)';
-    wp = ` +${p.weapon.name} ${curW}→${p.weapon.level}`;
+    wp = ` +${label}${p.weapon.current ? '(当前)' : ''} ${curW}→${p.weapon.level}`;
   }
   return `${p.character} Lv${lv} 天赋${tal}${wp}`;
 }
@@ -306,7 +308,7 @@ function formatPlanLine(p, prof) {
       notify(`❌ 认不出这些角色：\n${lines.join('\n')}\n请写全名`, { immediate: true });
       return;
     }
-    const badWeapon = parsed.plan.filter((p) => p.weapon && !data.weapons[p.weapon.name]);
+    const badWeapon = parsed.plan.filter((p) => p.weapon && !p.weapon.current && !data.weapons[p.weapon.name]);
     if (badWeapon.length) {
       const lines = badWeapon.map((p) => {
         const s = suggestName(p.weapon.name, Object.keys(data.weapons));

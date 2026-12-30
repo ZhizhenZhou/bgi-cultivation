@@ -488,6 +488,41 @@ t('parsePlanText 目标格式与旧写法兼容', () => {
   assert.deepEqual(r2.plan[1].talents, [1, 1, 1]);
 });
 
+t('parsePlanText 支持选择器武器语法（当前/不计算）', () => {
+  const r = P.parsePlanText('安娜丝塔夏 90 9/9/9 武器=当前 90\n胡桃 90 9/9/9 武器=不计算\n凯亚 90 1/8/8');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.plan[0].weapon, { current: true, level: 90 });
+  assert.equal(r.plan[1].weapon, null);
+  assert.equal(r.plan[2].weapon, null);
+  assert.ok(P.parsePlanText('胡桃 90 9/9/9 武器=当前').errors.length, '武器=当前 后缺等级');
+});
+
+t('buildTargets 武器=当前 按运行时佩戴武器计算', () => {
+  const prof = progressOf({ characterName: '安娜丝塔夏', level: 1, levelLimit: 20, weapon: { name: '银昼', level: 1, levelLimit: 20 } });
+  const parsed = P.parsePlanText('安娜丝塔夏 90 9/9/9 武器=当前 90');
+  const withCurrent = P.buildTargets(data, parsed.plan, { 安娜丝塔夏: prof });
+  const explicit = P.buildTargets(data, [{ character: '安娜丝塔夏', level: 90, talents: [9, 9, 9], weapon: { name: '银昼', level: 90 } }], { 安娜丝塔夏: prof });
+  assert.deepEqual(withCurrent.targets, explicit.targets);
+  const noWeapon = progressOf({ characterName: '安娜丝塔夏', level: 1, levelLimit: 20 });
+  const r2 = P.buildTargets(data, parsed.plan, { 安娜丝塔夏: noWeapon });
+  assert.ok(r2.warnings.some((w) => /当前佩戴武器/.test(w)));
+  const withoutWeapon = P.buildTargets(data, [{ character: '安娜丝塔夏', level: 90, talents: [9, 9, 9], weapon: null }], { 安娜丝塔夏: noWeapon });
+  assert.deepEqual(r2.targets, withoutWeapon.targets);
+});
+
+t('manifest 声明 settings_html 并保留旧版 settings_ui 回退', () => {
+  const manifestPath = fileURLToPath(new URL('../src/manifest.json', import.meta.url));
+  const pagePath = fileURLToPath(new URL('../src/settings/index.html', import.meta.url));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.settings_html, 'settings/index.html');
+  assert.equal(manifest.settings_ui, 'settings.json');
+  assert.ok(fs.existsSync(pagePath), '缺少 src/settings/index.html');
+  const page = fs.readFileSync(pagePath, 'utf8');
+  assert.match(page, /__bgi\/settings/);
+  assert.match(page, /__bgi\/close/);
+  assert.match(page, /武器=当前/);
+});
+
 t('parsePlanText 拒绝非法输入', () => {
   assert.ok(P.parsePlanText('胡桃').errors.length);
   assert.ok(P.parsePlanText('胡桃 95').errors.length);

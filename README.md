@@ -4,7 +4,7 @@
 
 [BetterGI](https://github.com/babalae/better-genshin-impact) JS 脚本「专属材料养成」：自动读取角色当前进度 → 计算专属材料缺口（含 3:1 合成抵扣）→ 自动刷秘境 / 首领 / 已订阅地图追踪路线。
 
-> 当前版本：**v1.2.0**。
+> 当前版本：**v1.3.0**。
 >
 > 详细使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
 
@@ -15,7 +15,8 @@
 ├── src/                    # BetterGI 脚本源文件（部署到 User/JsScript/专属材料养成/）
 │   ├── manifest.json
 │   ├── main.js
-│   ├── settings.json
+│   ├── settings.json       # 旧版 BGI 静态配置（回退用）
+│   ├── settings/index.html # BGI ≥0.69 HTML 配置页（配装选择器）
 │   ├── lib/
 │   ├── data/
 │   └── record/             # 额外映射模板（不含运行期 state/CD/日志）
@@ -30,7 +31,7 @@
 │   ├── builds_manual.json      # 人工整理配装（缺官方 Wiki 模块的角色）
 │   └── deploy.py               # 部署到 BetterGI/User
 ├── prototype/
-│   └── selector-prototype.html # 本地配装选择器页面（读取 src/data 生成 planText）
+│   └── selector-prototype.html # 本地配装选择器（开发用，读取 src/data；BGI 配置页在 src/settings/）
 ├── tests/
 │   ├── core.test.mjs       # 纯逻辑离线单测
 │   └── sim-bgi.mjs         # 模拟 BGI 0.68 宿主的完整流程测试
@@ -61,7 +62,9 @@ python3 scripts/deploy.py --deploy-dir "X:/BetterGI/User/JsScript"
 ## 使用要点
 
 1. BGI 调度器添加「专属材料养成」。
-2. 在脚本配置框 **养成目标 `planText`** 填写目标；框里是什么就执行什么，留空不会跑任何角色。默认示例展示多角色写法：
+2. 右键脚本选择「修改JS脚本自定义配置」：
+   - **BetterGI ≥0.69**：直接打开配装选择器网页；选好角色/等级天赋/武器后会自动保存，关闭窗口（或点「保存并关闭」）即可在 BGI 直接运行。圣遗物选择仅记录，不会自动刷取。
+   - **旧版 BetterGI**：回退到静态 `planText` 表单；框里是什么就执行什么，留空不会跑任何角色。格式如下：
 
 ```text
 # 示例：支持多角色，一行写一个；改成自己的角色/当前进度，不需要哪行就删掉
@@ -80,6 +83,7 @@ python3 scripts/deploy.py --deploy-dir "X:/BetterGI/User/JsScript"
 - **只算缺口/报告**：元素晶石、周本材料
 - **不管**：摩拉、经验书、智识之冕、自动点击升级/突破/天赋（BGI 当前只读）
 - **只读展示（P1）**：演练报告按角色输出推荐武器、圣遗物套装、主词条与来源；不自动选武器、不刷圣遗物、不评分/换装
+- **BGI 配置页**：`settings_html` 指向 `settings/index.html`，选择器输出 `planText`（支持 `武器=当前 / 武器=不计算`）并保留其他运行选项；旧版 BGI 仍使用静态 `settings.json`
 - 默认只用原粹/浓缩树脂；脆弱/须臾需在设置里显式开启
 
 ## 开发与测试
