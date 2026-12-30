@@ -92,7 +92,7 @@
 
 **数据生成脚本**：
 - `python3 scripts/build_objective_data.py`：从 genshin-db 5.2.18 刷新角色/武器/圣遗物客观字段（保留现有材料表），产出 `characters.json` / `weapons.json` / `artifacts.json`，并补齐缺失的圣遗物秘境入口。
-- `python3 scripts/build_builds.py`：抓取账号实战角色在 HoYoWiki 角色页的「武器&圣遗物推荐」模块并合并 `scripts/builds_manual.json`，产出 `builds.json`。
+- `builds.json` 由多来源排名结论整合生成（保留排名档位与推荐值，不含外部原文）；如需刷新可参考本地参考快照流程。
 - 调研依据与数据源细节见 `docs/research/character-weapon-artifact-data.md`。
 
 ## 安全设计（沿用 #3825）

@@ -4,7 +4,7 @@
 
 [BetterGI](https://github.com/babalae/better-genshin-impact) JS 脚本「专属材料养成」：自动读取角色当前进度 → 计算专属材料缺口（含 3:1 合成抵扣）→ 自动刷秘境 / 首领 / 已订阅地图追踪路线。
 
-> 当前版本：**v1.1.0**。
+> 当前版本：**v1.2.0**。
 >
 > 详细使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
 
@@ -25,9 +25,12 @@
 ├── scripts/
 │   ├── build_release.py        # 生成 dist/bgi-cultivation-v<version>.zip
 │   ├── build_objective_data.py # P0 客观数据生成（genshin-db 5.2.18）
-│   ├── build_builds.py         # P1 配装推荐生成（HoYoWiki + 人工表）
+│   ├── serve_selector.py       # 本地启动配装选择器（每次刷新读取最新数据）
+│   ├── build_builds.py         # 旧版配装推荐生成脚本
 │   ├── builds_manual.json      # 人工整理配装（缺官方 Wiki 模块的角色）
 │   └── deploy.py               # 部署到 BetterGI/User
+├── prototype/
+│   └── selector-prototype.html # 本地配装选择器页面（读取 src/data 生成 planText）
 ├── tests/
 │   ├── core.test.mjs       # 纯逻辑离线单测
 │   └── sim-bgi.mjs         # 模拟 BGI 0.68 宿主的完整流程测试
