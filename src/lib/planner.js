@@ -633,8 +633,10 @@ export function formatBuildLines(characterNames, data) {
       const main = ['sands', 'goblet', 'circlet']
         .map((k) => (b.mainStats?.[k] || []).join('/'))
         .filter(Boolean).join(' | ') || '无';
+      const kindLabel = { 'official-wiki': '官方 Wiki', 'manual': '人工整理', 'reference': '参考整理' }[b.source?.kind] || b.source?.kind || b.source?.id || '未知来源';
+      const confLabel = { high: '高', medium: '中', low: '低' }[b.source?.confidence] || b.source?.confidence || '';
       const src = b.source
-        ? `${b.source.kind || b.source.id || '未知来源'} ${b.source.retrievedAt || ''}${b.source.confidence ? `（${b.source.confidence}）` : ''}`.trim()
+        ? `${kindLabel} ${b.source.retrievedAt || ''}${confLabel ? `（${confLabel}）` : ''}`.trim()
         : '无来源';
       out.push(`  · ${b.name || b.id || '推荐'}：武器 ${weapons}；圣遗物 ${sets}；主词条 ${main}；来源 ${src}`);
     }

@@ -593,6 +593,10 @@ t('P0 角色/武器/圣遗物客观数据补全', () => {
   assert.equal(sets['肇史之遗'].domain.entrance, '影蚀的遗伤');
   assert.ok(domains.entrances.includes('影蚀的遗伤'));
   assert.equal(sets['角斗士的终幕礼'].domain, null);
+  for (const [setName, set] of Object.entries(sets)) {
+    if (!set.domain) continue;
+    assert.ok(domains.entrances.includes(set.domain.entrance), `${setName}: 秘境入口不在 domains.json：${set.domain.entrance}`);
+  }
 });
 
 t('P1 配装推荐数据完整且可追溯', () => {
@@ -600,7 +604,8 @@ t('P1 配装推荐数据完整且可追溯', () => {
   assert.ok(builds['胡桃'].builds.length > 0);
   assert.ok(builds['安娜丝塔夏'].builds.length >= 2);
   assert.ok(builds['钟离'].builds.length > 0);
-  assert.ok(buildsDoc.count >= 50);
+  assert.ok(buildsDoc.count >= 120);
+  assert.ok(builds['哥伦比娅'].builds.length > 0);
   const weaponNames = new Set(Object.keys(weapons));
   const setNames = new Set(Object.keys(artifactsDoc.sets));
   const vocab = artifactsDoc.mainStatVocabulary;
@@ -613,6 +618,7 @@ t('P1 配装推荐数据完整且可追溯', () => {
       for (const w of b.weapons) {
         const n = typeof w === 'string' ? w : w.name;
         assert.ok(weaponNames.has(n), `${charName}: 未收录武器 ${n}`);
+        assert.equal(weapons[n].type, characters[charName].weaponType, `${charName}: 推荐武器类型不匹配 ${n}`);
       }
       assert.ok(Array.isArray(b.artifactSets) && b.artifactSets.length > 0, charName + ' 推荐无圣遗物');
       for (const s of b.artifactSets) {
@@ -630,13 +636,13 @@ t('P1 配装推荐数据完整且可追溯', () => {
 });
 
 t('formatBuildLines 输出推荐与暂无推荐', () => {
-  const lines = P.formatBuildLines(['胡桃', '哥伦比娅'], { builds: buildsDoc.characters });
+  const lines = P.formatBuildLines(['胡桃', '达妮卡'], { builds: buildsDoc.characters });
   const text = lines.join('\n');
   assert.match(text, /胡桃：/);
   assert.match(text, /武器 .*护摩之杖/);
   assert.match(text, /圣遗物 .*炽烈的炎之魔女4/);
-  assert.match(text, /来源 official-wiki 2026-12-30/);
-  assert.match(text, /哥伦比娅：暂无推荐/);
+  assert.match(text, /来源 参考整理 2026-12-30/);
+  assert.match(text, /达妮卡：暂无推荐/);
 });
 
 console.log(`\n结果：${pass} 通过，${fail} 失败`);

@@ -29,16 +29,27 @@ GENSHIN_DB_URL = (
 GENSHIN_DB_GAME_VERSION = "7.3"
 
 
+def _unpack_genshin_db(raw):
+    if "data" in raw:
+        data = raw["data"]
+        data["__stats"] = raw.get("stats", {})
+        data["__curve"] = raw.get("curve", {})
+        return data
+    return raw
+
+
 def load_genshin_db(path=None):
     if path:
         with open(path, encoding="utf-8") as f:
             raw = json.load(f)
-        return raw["data"] if "data" in raw else raw
+        return _unpack_genshin_db(raw)
     cache = Path(tempfile.gettempdir()) / ("bgi-cultivation-genshin-db-%s.json" % GENSHIN_DB_VERSION)
     if cache.is_file():
         with open(cache, encoding="utf-8") as f:
             raw = json.load(f)
-        return raw["data"] if "data" in raw else raw
+        data = _unpack_genshin_db(raw)
+        if "__stats" in data and "__curve" in data:
+            return data
     print("Downloading genshin-db %s ..." % GENSHIN_DB_VERSION)
     with urllib.request.urlopen(GENSHIN_DB_URL, timeout=120) as resp:
         blob = resp.read()
@@ -46,8 +57,9 @@ def load_genshin_db(path=None):
         member = tf.getmember("package/src/min/data.min.json")
         f = tf.extractfile(member)
         raw = json.loads(f.read().decode("utf-8"))
-    cache.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
-    return raw["data"]
+    packed = {"data": raw["data"], "stats": raw.get("stats", {}), "curve": raw.get("curve", {})}
+    cache.write_text(json.dumps(packed, ensure_ascii=False), encoding="utf-8")
+    return _unpack_genshin_db(packed)
 
 
 def dump_single_line(path, obj):
@@ -127,7 +139,34 @@ def enrich_characters(existing, gdb_zh, gdb_en, today):
     }
 
 
-def enrich_weapons(existing, gdb_zh, gdb_en, materials, today):
+def weapon_max_stats(key, g, stats_weapons, curve_weapons):
+    """Compute level-90 base ATK / sub-stat from genshin-db base stats + curve."""
+    st = (stats_weapons or {}).get(key or "")
+    curve90 = (curve_weapons or {}).get("90") or {}
+    if not st or not curve90:
+        return None
+    base = st.get("base") or {}
+    curves = st.get("curve") or {}
+    atk_curve = curve90.get(curves.get("attack"), 1)
+    promo = 0
+    for p in st.get("promotion") or []:
+        if p.get("maxlevel") == 90:
+            promo = p.get("attack", 0)
+            break
+    base90 = round(float(base.get("attack", 0)) * float(atk_curve) + float(promo))
+    spec = float(base.get("specialized", 0) or 0)
+    spec_curve_key = curves.get("specialized")
+    spec_val = spec * float(curve90.get(spec_curve_key, 1)) if spec_curve_key else spec
+    if (g.get("baseStatText") or "").strip().endswith("%"):
+        sub_text = "%.1f%%" % (spec_val * 100)
+    elif spec_val:
+        sub_text = str(int(round(spec_val)))
+    else:
+        sub_text = ""
+    return {"level": 90, "baseAtk": base90, "subStat": sub_text}
+
+
+def enrich_weapons(existing, gdb_zh, gdb_en, materials, today, stats_weapons=None, curve_weapons=None):
     by_name = {v["name"]: (k, v) for k, v in gdb_zh["weapons"].items()}
     out = {}
     for name, wp in existing["weapons"].items():
@@ -164,6 +203,8 @@ def enrich_weapons(existing, gdb_zh, gdb_en, materials, today):
                 "template": g.get("effectTemplateRaw", ""),
                 "refinements": refinements,
             },
+            **({"maxLevelStats": weapon_max_stats(key, g, stats_weapons, curve_weapons)}
+               if weapon_max_stats(key, g, stats_weapons, curve_weapons) else {}),
             "ascension": wp.get("ascension", []),
             "ascensionStages": wp.get("ascensionStages", []),
         }
@@ -205,6 +246,8 @@ def enrich_weapons(existing, gdb_zh, gdb_en, materials, today):
                 "template": g.get("effectTemplateRaw", ""),
                 "refinements": refinements,
             },
+            **({"maxLevelStats": weapon_max_stats(key, g, stats_weapons, curve_weapons)}
+               if weapon_max_stats(key, g, stats_weapons, curve_weapons) else {}),
             "ascension": asc,
             "ascensionStages": stages,
         }
@@ -344,7 +387,12 @@ def main():
     domains = json.loads((DATA / "domains.json").read_text(encoding="utf-8"))
 
     chars_out = enrich_characters(characters, gdb_zh, gdb_en, today)
-    weapons_out = enrich_weapons(weapons, gdb_zh, gdb_en, materials_doc.get("materials", {}), today)
+    stats_weapons = (gdb.get("__stats") or {}).get("weapons") or {}
+    curve_weapons = (gdb.get("__curve") or {}).get("weapons") or {}
+    weapons_out = enrich_weapons(
+        weapons, gdb_zh, gdb_en, materials_doc.get("materials", {}), today,
+        stats_weapons=stats_weapons, curve_weapons=curve_weapons,
+    )
     domains_changed = ensure_artifact_domains(domains, gdb_zh, today)
     artifacts_out = build_artifacts(gdb_zh, gdb_en, domains, today)
 
