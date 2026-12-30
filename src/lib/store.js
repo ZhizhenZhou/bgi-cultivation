@@ -95,6 +95,8 @@ export function loadData() {
   const recipes = readJson('data/crafting-recipes.json', {});
   const monsterMap = readJson('data/monster-map.json', { map: {} });
   const bossMap = readJson('data/boss-map.json', { map: {} });
+  const artifactsDoc = readJson('data/artifacts.json', null);
+  const buildsDoc = readJson('data/builds.json', null);
   if (!characters || !weapons || !materials) throw new Error('data/*.json 缺失，脚本目录不完整');
   const monster = (monsterMap && monsterMap.map) || {};
   const boss = (bossMap && bossMap.map) || {};
@@ -118,6 +120,10 @@ export function loadData() {
     recipes: recipes || {},
     monsterMap: monster,
     bossMap: boss,
+    artifacts: artifactsDoc?.sets || {},
+    artifactMeta: artifactsDoc || null,
+    builds: buildsDoc?.characters || {},
+    buildsMeta: buildsDoc || null,
   };
 }
 

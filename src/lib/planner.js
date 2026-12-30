@@ -611,6 +611,37 @@ export function manualProgressFromPlan(item) {
   return out;
 }
 
+/** 角色配装推荐（只读展示用；没有来源/数据时明确显示「暂无推荐」，不猜） */
+export function formatBuildLines(characterNames, data) {
+  const out = [];
+  const builds = data?.builds || {};
+  for (const name of [...new Set(characterNames || [])]) {
+    const entry = builds[name];
+    if (!entry || !Array.isArray(entry.builds) || !entry.builds.length) {
+      out.push(`${name}：暂无推荐（builds.json 未收录或暂无可靠来源）`);
+      continue;
+    }
+    out.push(`${name}：`);
+    for (const b of entry.builds) {
+      const weapons = (b.weapons || []).map((w) => (typeof w === 'string' ? w : w.name)).filter(Boolean).join(' / ') || '无';
+      const sets = (b.artifactSets || []).map((s) => {
+        const names = (s.sets || []).filter(Boolean);
+        if (s.pieces === 4 && names.length) return `${names[0]}4`;
+        if (s.pieces === 2 && names.length >= 2) return `${names[0]}2+${names[1]}2`;
+        return names.join('+');
+      }).join(' / ') || '无';
+      const main = ['sands', 'goblet', 'circlet']
+        .map((k) => (b.mainStats?.[k] || []).join('/'))
+        .filter(Boolean).join(' | ') || '无';
+      const src = b.source
+        ? `${b.source.kind || b.source.id || '未知来源'} ${b.source.retrievedAt || ''}${b.source.confidence ? `（${b.source.confidence}）` : ''}`.trim()
+        : '无来源';
+      out.push(`  · ${b.name || b.id || '推荐'}：武器 ${weapons}；圣遗物 ${sets}；主词条 ${main}；来源 ${src}`);
+    }
+  }
+  return out;
+}
+
 /** 解析补映射文本：材料=敌人；素材=首领 */
 export function parseMappingText(text) {
   const out = {};

@@ -6,7 +6,7 @@
 // 自动读进度参考：#3496「角色一键养成」(yunxi) core/character-profile.js
 import {
   parsePlanText, expandCraftingNames, buildTargets, computeShortfall, buildTasks,
-  summarize, parseMappingText, suggestName, manualProgressFromPlan,
+  summarize, parseMappingText, suggestName, manualProgressFromPlan, formatBuildLines,
 } from './lib/planner.js';
 import { readCharacterProfile, readProgressMap } from './lib/progress.js';
 import { countItems } from './lib/inventory.js';
@@ -428,6 +428,10 @@ function formatPlanLine(p, prof) {
       if (reportTasks.some((t) => t.type === 'gather')) info(`${TAG}   采集队伍：${cfg.gatherTeam || '不切队'}（执行时会先切过去）`);
       if (reportTasks.some((t) => t.type === 'fight')) info(`${TAG}   打怪队伍：${cfg.fightTeam || '不切队'}（执行时会先切过去）`);
       info(`${TAG}   树脂策略：${describeResinPolicy(cfg)}；预分配约 ${resinPlanned} 体力（上限 ${cfg.resinBudget}）`);
+      info(`${TAG}   角色配装推荐（只读，不自动换装/不自动选武器）：`);
+      for (const line of formatBuildLines(parsed.plan.map((p) => p.character), data)) {
+        info(`${TAG}     ${line}`);
+      }
       notify(`🧪 开发/调试模式完成：缺口 ${Object.keys(shortfall).length} 种，预计 ${resinPlanned} 体力。改成「执行」即可真跑。`);
       return;
     }

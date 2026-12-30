@@ -1,0 +1,392 @@
+{
+  "钟离": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/46?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "护盾辅助（通用）",
+        "scenario": "通用辅助",
+        "weapons": ["黑缨枪", "护摩之杖", "西风长枪", "千岩长枪"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["千岩牢固"] },
+          { "pieces": 4, "sets": ["悠古的磐岩"] },
+          { "pieces": 4, "sets": ["逆飞的流星"] }
+        ],
+        "mainStats": { "sands": ["生命值%"], "goblet": ["生命值%"], "circlet": ["生命值%"] },
+        "subStats": ["生命值%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（辅助向，首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "温迪": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/23?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "风系辅助（通用）",
+        "scenario": "扩散/聚怪",
+        "weapons": ["终末嗟叹之诗", "西风猎弓", "天空之翼", "绝弦"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["翠绿之影"] },
+          { "pieces": 2, "sets": ["翠绿之影", "绝缘之旗印"] }
+        ],
+        "mainStats": {
+          "sands": ["元素充能效率", "攻击力%"],
+          "goblet": ["风元素伤害加成"],
+          "circlet": ["元素精通", "暴击率", "暴击伤害"]
+        },
+        "subStats": ["元素充能效率", "元素精通", "暴击率", "暴击伤害"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "芙宁娜": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/4376?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "后台增伤/副C（通用）",
+        "scenario": "通用辅助",
+        "weapons": ["静水流涌之辉", "腐殖之剑", "灰河渡手", "西风剑"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["黄金剧团"] },
+          { "pieces": 2, "sets": ["黄金剧团", "昔日宗室之仪"] }
+        ],
+        "mainStats": {
+          "sands": ["生命值%", "元素充能效率"],
+          "goblet": ["水元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害", "生命值%"]
+        },
+        "subStats": ["元素充能效率", "生命值%", "暴击率", "暴击伤害"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "那维莱特": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/4023?lang=zh-cn",
+    "builds": [
+      {
+        "id": "main-dps",
+        "name": "站场主C",
+        "scenario": "水伤持续输出",
+        "weapons": ["万世流涌大典", "遗祀玉珑", "流浪乐章", "试作金珀"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["逐影猎人"] },
+          { "pieces": 2, "sets": ["逐影猎人", "昔日宗室之仪"] }
+        ],
+        "mainStats": {
+          "sands": ["生命值%"],
+          "goblet": ["水元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害"]
+        },
+        "subStats": ["暴击率", "暴击伤害", "生命值%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "希诺宁": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/6924?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "减抗辅助（通用）",
+        "scenario": "岩系辅助",
+        "weapons": ["岩峰巡歌", "西风剑", "祭礼剑", "息燧之笛"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["烬城勇者绘卷"] },
+          { "pieces": 4, "sets": ["悠古的磐岩"] }
+        ],
+        "mainStats": {
+          "sands": ["防御力%", "元素充能效率"],
+          "goblet": ["防御力%"],
+          "circlet": ["防御力%", "治疗加成"]
+        },
+        "subStats": ["防御力%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "迪希雅": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/3463?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "后台副C/生存位",
+        "scenario": "火系后台",
+        "weapons": ["苇海信标", "狼的末路", "螭骨剑", "祭礼大剑"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["千岩牢固"] },
+          { "pieces": 4, "sets": ["花海甘露之光"] },
+          { "pieces": 4, "sets": ["炽烈的炎之魔女"] }
+        ],
+        "mainStats": {
+          "sands": ["生命值%", "元素精通"],
+          "goblet": ["火元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害"]
+        },
+        "subStats": ["生命值%", "元素精通", "暴击率", "暴击伤害"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "香菱": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/50?lang=zh-cn",
+    "builds": [
+      {
+        "id": "off-field-dps",
+        "name": "后台副C",
+        "scenario": "火系后台",
+        "weapons": ["「渔获」", "薙草之稻光", "天空之脊", "西风长枪"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["绝缘之旗印"] },
+          { "pieces": 4, "sets": ["炽烈的炎之魔女"] },
+          { "pieces": 2, "sets": ["绝缘之旗印", "炽烈的炎之魔女"] }
+        ],
+        "mainStats": {
+          "sands": ["元素充能效率", "攻击力%"],
+          "goblet": ["火元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害"]
+        },
+        "subStats": ["元素充能效率", "暴击率", "暴击伤害", "元素精通"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "嘉明": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/4775?lang=zh-cn",
+    "builds": [
+      {
+        "id": "main-dps",
+        "name": "站场主C",
+        "scenario": "火系下落输出",
+        "weapons": ["螭骨剑", "雨裁", "饰铁之花", "聊聊棒"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["炽烈的炎之魔女"] },
+          { "pieces": 4, "sets": ["逐影猎人"] }
+        ],
+        "mainStats": {
+          "sands": ["攻击力%", "元素精通"],
+          "goblet": ["火元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害"]
+        },
+        "subStats": ["暴击率", "暴击伤害", "元素精通", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "夏洛蒂": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/4377?lang=zh-cn",
+    "builds": [
+      {
+        "id": "healer",
+        "name": "治疗辅助",
+        "scenario": "冰系治疗",
+        "weapons": ["西风秘典", "试作金珀", "祭礼残章"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["昔时之歌"] },
+          { "pieces": 4, "sets": ["海染砗磲"] },
+          { "pieces": 4, "sets": ["昔日宗室之仪"] }
+        ],
+        "mainStats": {
+          "sands": ["攻击力%", "元素充能效率"],
+          "goblet": ["攻击力%"],
+          "circlet": ["治疗加成", "攻击力%"]
+        },
+        "subStats": ["攻击力%", "元素充能效率", "暴击率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "柯莱": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/2268?lang=zh-cn",
+    "builds": [
+      {
+        "id": "off-field-dps",
+        "name": "后台副C/挂草",
+        "scenario": "草系后台",
+        "weapons": ["祭礼弓", "西风猎弓", "绝弦"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["深林的记忆"] },
+          { "pieces": 4, "sets": ["绝缘之旗印"] },
+          { "pieces": 2, "sets": ["深林的记忆", "绝缘之旗印"] }
+        ],
+        "mainStats": {
+          "sands": ["元素精通", "元素充能效率"],
+          "goblet": ["草元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害", "元素精通"]
+        },
+        "subStats": ["元素充能效率", "元素精通", "暴击率", "暴击伤害"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "绮良良": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/3719?lang=zh-cn",
+    "builds": [
+      {
+        "id": "shield",
+        "name": "护盾辅助",
+        "scenario": "草系护盾",
+        "weapons": ["西风剑", "祭礼剑", "铁蜂刺"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["千岩牢固"] },
+          { "pieces": 4, "sets": ["深林的记忆"] },
+          { "pieces": 2, "sets": ["千岩牢固", "绝缘之旗印"] }
+        ],
+        "mainStats": {
+          "sands": ["生命值%", "元素充能效率"],
+          "goblet": ["生命值%"],
+          "circlet": ["生命值%"]
+        },
+        "subStats": ["生命值%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "早柚": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/21?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "扩散/治疗辅助",
+        "scenario": "风系治疗",
+        "weapons": ["雨裁", "西风大剑", "祭礼大剑", "桂木斩长正"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["翠绿之影"] },
+          { "pieces": 4, "sets": ["海染砗磲"] },
+          { "pieces": 4, "sets": ["被怜爱的少女"] }
+        ],
+        "mainStats": {
+          "sands": ["元素充能效率", "攻击力%"],
+          "goblet": ["元素精通"],
+          "circlet": ["元素精通", "治疗加成"]
+        },
+        "subStats": ["元素充能效率", "元素精通", "攻击力%"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "五郎": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/5?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "岩系辅助",
+        "scenario": "防御增益",
+        "weapons": ["西风猎弓", "祭礼弓", "终末嗟叹之诗"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["昔日宗室之仪"] },
+          { "pieces": 4, "sets": ["绝缘之旗印"] },
+          { "pieces": 2, "sets": ["昔日宗室之仪", "绝缘之旗印"] }
+        ],
+        "mainStats": {
+          "sands": ["防御力%", "元素充能效率"],
+          "goblet": ["防御力%"],
+          "circlet": ["防御力%"]
+        },
+        "subStats": ["防御力%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "埃洛伊": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/13?lang=zh-cn",
+    "builds": [
+      {
+        "id": "main-dps",
+        "name": "站场主C",
+        "scenario": "冰系输出",
+        "weapons": ["飞雷之弦振", "阿莫斯之弓", "弓藏"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["冰风迷途的勇士"] },
+          { "pieces": 2, "sets": ["冰风迷途的勇士", "角斗士的终幕礼"] }
+        ],
+        "mainStats": {
+          "sands": ["攻击力%"],
+          "goblet": ["冰元素伤害加成"],
+          "circlet": ["暴击率", "暴击伤害"]
+        },
+        "subStats": ["暴击率", "暴击伤害", "攻击力%", "元素充能效率"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "梦见月瑞希": {
+    "url": "https://wiki.hoyolab.com/pc/genshin/entry/7420?lang=zh-cn",
+    "builds": [
+      {
+        "id": "support",
+        "name": "扩散/治疗辅助",
+        "scenario": "风系治疗",
+        "weapons": ["寝正月初晴", "鹤鸣余音", "讨龙英杰谭", "祭礼残章"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["翠绿之影"] },
+          { "pieces": 4, "sets": ["海染砗磲"] }
+        ],
+        "mainStats": {
+          "sands": ["元素精通", "攻击力%"],
+          "goblet": ["元素精通"],
+          "circlet": ["元素精通", "治疗加成"]
+        },
+        "subStats": ["元素精通", "元素充能效率", "攻击力%"],
+        "confidence": "low",
+        "note": "人工整理（首版参考；待游戏内养成指南核对）"
+      }
+    ]
+  },
+  "安娜丝塔夏": {
+    "url": "https://www.miyoushe.com/ys/article/80174852",
+    "builds": [
+      {
+        "id": "main-dps",
+        "name": "站场主C（星超导）",
+        "scenario": "星超导站场",
+        "weapons": ["银昼", "柔风游弦"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["肇史之遗"] },
+          { "pieces": 4, "sets": ["影中沉凝的幻灭"] }
+        ],
+        "mainStats": {
+          "sands": ["攻击力%"],
+          "goblet": ["攻击力%"],
+          "circlet": ["暴击伤害"]
+        },
+        "subStats": ["攻击力%", "暴击率", "暴击伤害", "元素充能效率"],
+        "confidence": "medium",
+        "note": "人工整理：攻击沙/攻击杯/暴伤头（星反应不吃冰伤杯），攻击力建议堆到 2000；来源见安娜丝塔夏配队调研"
+      },
+      {
+        "id": "off-field-support",
+        "name": "后台副C",
+        "scenario": "后台挂冰/辅助",
+        "weapons": ["柔风游弦", "银昼"],
+        "artifactSets": [
+          { "pieces": 4, "sets": ["炉火融炼之心"] },
+          { "pieces": 4, "sets": ["昔日宗室之仪"] }
+        ],
+        "mainStats": {
+          "sands": ["攻击力%", "元素充能效率"],
+          "goblet": ["攻击力%"],
+          "circlet": ["暴击伤害", "攻击力%"]
+        },
+        "subStats": ["攻击力%", "元素充能效率", "暴击率", "暴击伤害"],
+        "confidence": "low",
+        "note": "人工整理：后台可选炉火4/宗室4；双冰站场约125%、后台180%+充能"
+      }
+    ]
+  }
+}

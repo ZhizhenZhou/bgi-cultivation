@@ -21,7 +21,9 @@ const recipes = JSON.parse(fs.readFileSync(D + '/crafting-recipes.json', 'utf8')
 const bossMap = JSON.parse(fs.readFileSync(D + '/boss-map.json', 'utf8')).map;
 const monsterMap = JSON.parse(fs.readFileSync(D + '/monster-map.json', 'utf8')).map;
 const domains = JSON.parse(fs.readFileSync(D + '/domains.json', 'utf8'));
-const data = { characters, weapons, materials, recipes, bossMap };
+const artifactsDoc = JSON.parse(fs.readFileSync(D + '/artifacts.json', 'utf8'));
+const buildsDoc = JSON.parse(fs.readFileSync(D + '/builds.json', 'utf8'));
+const data = { characters, weapons, materials, recipes, bossMap, artifacts: artifactsDoc.sets, builds: buildsDoc.characters };
 
 let pass = 0, fail = 0;
 const t = (name, fn) => {
@@ -569,6 +571,72 @@ t('summarize 可读且带跳过原因', () => {
   });
   assert.match(s, /妖精绿艾/);
   assert.match(s, /只报告/);
+});
+
+console.log('== 7. P0 客观数据 / P1 配装推荐');
+t('P0 角色/武器/圣遗物客观数据补全', () => {
+  assert.equal(characters['甘雨'].id, 10000037);
+  assert.equal(characters['甘雨'].nameEn, 'Ganyu');
+  assert.ok(characters['甘雨'].substat.text);
+  assert.ok(weapons['阿莫斯之弓'].baseAtk > 0);
+  assert.equal(weapons['阿莫斯之弓'].subStat.value, '10.8%');
+  assert.equal(weapons['阿莫斯之弓'].passive.name, '矢志不忘');
+  assert.equal(Object.keys(weapons['阿莫斯之弓'].passive.refinements).length, 5);
+  assert.ok(weapons['银昼'].passive);
+  assert.ok(weapons['春潮']); // 7.3 补全武器
+  const sets = artifactsDoc.sets;
+  assert.ok(Object.keys(sets).length >= 65);
+  assert.equal(sets['深林的记忆'].slots.length, 5);
+  assert.ok(sets['深林的记忆'].effects['2pc'].includes('草元素伤害加成'));
+  assert.equal(sets['深林的记忆'].domain.entrance, '缘觉塔');
+  assert.ok(domains.entrances.includes(sets['深林的记忆'].domain.entrance));
+  assert.equal(sets['肇史之遗'].domain.entrance, '影蚀的遗伤');
+  assert.ok(domains.entrances.includes('影蚀的遗伤'));
+  assert.equal(sets['角斗士的终幕礼'].domain, null);
+});
+
+t('P1 配装推荐数据完整且可追溯', () => {
+  const builds = buildsDoc.characters;
+  assert.ok(builds['胡桃'].builds.length > 0);
+  assert.ok(builds['安娜丝塔夏'].builds.length >= 2);
+  assert.ok(builds['钟离'].builds.length > 0);
+  assert.ok(buildsDoc.count >= 50);
+  const weaponNames = new Set(Object.keys(weapons));
+  const setNames = new Set(Object.keys(artifactsDoc.sets));
+  const vocab = artifactsDoc.mainStatVocabulary;
+  for (const [charName, entry] of Object.entries(builds)) {
+    assert.ok(Array.isArray(entry.builds) && entry.builds.length > 0, charName + ' 无 builds');
+    for (const b of entry.builds) {
+      assert.ok(b.source && b.source.kind && b.source.retrievedAt && b.source.gameVersion && b.source.confidence,
+        charName + ' 推荐缺来源元数据');
+      assert.ok(Array.isArray(b.weapons) && b.weapons.length > 0, charName + ' 推荐无武器');
+      for (const w of b.weapons) {
+        const n = typeof w === 'string' ? w : w.name;
+        assert.ok(weaponNames.has(n), `${charName}: 未收录武器 ${n}`);
+      }
+      assert.ok(Array.isArray(b.artifactSets) && b.artifactSets.length > 0, charName + ' 推荐无圣遗物');
+      for (const s of b.artifactSets) {
+        assert.ok(s.pieces === 4 || s.pieces === 2, charName + ' 套装件数非法');
+        assert.ok(Array.isArray(s.sets) && s.sets.length === (s.pieces === 4 ? 1 : 2), charName + ' 套装组合数量不对');
+        if (s.pieces === 2) assert.notEqual(s.sets[0], s.sets[1], charName + ' 2+2 不能同套装');
+        for (const n of s.sets) assert.ok(setNames.has(n), `${charName}: 未收录套装 ${n}`);
+      }
+      for (const [slot, vals] of Object.entries(b.mainStats || {})) {
+        assert.ok(Array.isArray(vocab[slot]), `${charName}: 非法主词条部位 ${slot}`);
+        for (const v of vals) assert.ok(vocab[slot].includes(v), `${charName}: 主词条词表外 ${slot}/${v}`);
+      }
+    }
+  }
+});
+
+t('formatBuildLines 输出推荐与暂无推荐', () => {
+  const lines = P.formatBuildLines(['胡桃', '哥伦比娅'], { builds: buildsDoc.characters });
+  const text = lines.join('\n');
+  assert.match(text, /胡桃：/);
+  assert.match(text, /武器 .*护摩之杖/);
+  assert.match(text, /圣遗物 .*炽烈的炎之魔女4/);
+  assert.match(text, /来源 official-wiki 2026-12-30/);
+  assert.match(text, /哥伦比娅：暂无推荐/);
 });
 
 console.log(`\n结果：${pass} 通过，${fail} 失败`);

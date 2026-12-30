@@ -4,7 +4,7 @@
 
 [BetterGI](https://github.com/babalae/better-genshin-impact) JS 脚本「专属材料养成」：自动读取角色当前进度 → 计算专属材料缺口（含 3:1 合成抵扣）→ 自动刷秘境 / 首领 / 已订阅地图追踪路线。
 
-> 当前版本：**v1.0.1**。
+> 当前版本：**v1.1.0**。
 >
 > 详细使用说明见 [`docs/USAGE.md`](docs/USAGE.md)。
 
@@ -23,13 +23,17 @@
 │   ├── default.json        # → User/AutoFight/全角色场景通用.json
 │   └── map-tracking.json   # → User/AutoFight/全角色场景通用-地图追踪.json
 ├── scripts/
-│   ├── build_release.py    # 生成 dist/bgi-cultivation-v<version>.zip
-│   └── deploy.py           # 部署到 BetterGI/User
+│   ├── build_release.py        # 生成 dist/bgi-cultivation-v<version>.zip
+│   ├── build_objective_data.py # P0 客观数据生成（genshin-db 5.2.18）
+│   ├── build_builds.py         # P1 配装推荐生成（HoYoWiki + 人工表）
+│   ├── builds_manual.json      # 人工整理配装（缺官方 Wiki 模块的角色）
+│   └── deploy.py               # 部署到 BetterGI/User
 ├── tests/
 │   ├── core.test.mjs       # 纯逻辑离线单测
 │   └── sim-bgi.mjs         # 模拟 BGI 0.68 宿主的完整流程测试
 ├── docs/
-│   └── USAGE.md
+│   ├── USAGE.md
+│   └── research/           # 调研记录与数据来源说明
 ├── CHANGELOG.md
 └── .gitignore
 ```
@@ -71,7 +75,8 @@ python3 scripts/deploy.py --deploy-dir "X:/BetterGI/User/JsScript"
 
 - **管**：天赋书/武器突破秘境材料、首领突破素材、区域特产、怪物掉落（秘境/首领/已订阅路线）
 - **只算缺口/报告**：元素晶石、周本材料
-- **不管**：摩拉、经验书、智识之冕、圣遗物、自动点击升级/突破/天赋（BGI 当前只读）
+- **不管**：摩拉、经验书、智识之冕、自动点击升级/突破/天赋（BGI 当前只读）
+- **只读展示（P1）**：演练报告按角色输出推荐武器、圣遗物套装、主词条与来源；不自动选武器、不刷圣遗物、不评分/换装
 - 默认只用原粹/浓缩树脂；脆弱/须臾需在设置里显式开启
 
 ## 开发与测试
